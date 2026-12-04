@@ -149,6 +149,49 @@ public class DisplayConfigurationSeedFilesTests
         return node;
     }
 
+    /// <summary>
+    /// PandiO/knk-workspace#1056: the Landmark display seed v3 shows what the Landmark form seed v4 sets: every field of
+    /// the form's warp step (LD26, for every area kind; display sections have no conditions) and the landmark's
+    /// sub-regions (an own region's extra regions) as a collection. Every field reads a property the page really gets
+    /// from <c>GET api/landmarks/{id}</c> (<see cref="LandmarkReadDto"/>; a sub-region is a <see cref="DomainSubRegionDto"/>).
+    /// </summary>
+    [Fact]
+    public void LandmarkSeed_V3_ShowsEveryWarpSettingOfTheFormSeed_AndTheSubRegions_FromTheReadDto()
+    {
+        var display = JsonNode.Parse(File.ReadAllText(Path.Combine(SeedDirectory(), "Landmark.display.json")))!;
+        var form = JsonNode.Parse(File.ReadAllText(Path.Combine(SeedDirectory(), "..", "FormConfigurationSeeds", "Landmark.json")))!;
+        Assert.Equal("Landmark - Default (seed v3)", (string?)display["name"]);
+        Assert.Equal("Landmark - Default (seed v4)", (string?)form["name"]);
+
+        var sections = display["sections"]!.AsArray().Select(s => s!).ToList();
+        JsonNode Section(string name) => sections.Single(s => (string?)s["sectionName"] == name);
+        static List<string?> FieldNames(JsonNode owner) => owner["fields"]!.AsArray().Select(f => (string?)f!["fieldName"]).ToList();
+
+        var formWarp = form["steps"]!.AsArray().Single(s => (string?)s!["stepName"] == "Warp destination")!;
+        Assert.Equal(FieldNames(formWarp), FieldNames(Section("Warp destination")));
+
+        var subRegions = Section("Sub-regions");
+        Assert.Equal(("SubRegions", "DomainSubRegion", true),
+            ((string?)subRegions["relatedEntityPropertyName"], (string?)subRegions["relatedEntityTypeName"], (bool?)subRegions["isCollection"]));
+        Assert.Equal(new[] { "Name", "WgRegionId" }, FieldNames(subRegions));
+
+        static bool Has(Type type, string? name) =>
+            type.GetProperty(name!, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.IgnoreCase) != null;
+        foreach (var section in sections)
+        {
+            var collectionOf = (bool?)section["isCollection"] == true ? typeof(DomainSubRegionDto) : null;
+            Assert.True(section["relatedEntityPropertyName"] == null || Has(typeof(LandmarkReadDto), (string?)section["relatedEntityPropertyName"]),
+                $"section {section["sectionName"]}");
+            foreach (var field in section["fields"]!.AsArray().Select(f => f!))
+            {
+                var related = (string?)field["relatedEntityPropertyName"];
+                var owner = collectionOf ?? (related == null ? typeof(LandmarkReadDto)
+                    : typeof(LandmarkReadDto).GetProperty(related, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.IgnoreCase)!.PropertyType);
+                Assert.True(Has(owner, (string?)field["fieldName"]), $"{section["sectionName"]}/{field["label"]}: {owner.Name} has no {field["fieldName"]}");
+            }
+        }
+    }
+
     [Fact]
     public async Task MakeDefault_ReplacesTheEntitysDefault_AndAsDraft_KeepsItOffThePage()
     {

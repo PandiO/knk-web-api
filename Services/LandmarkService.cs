@@ -4,6 +4,7 @@ using knkwebapi_v2.Mapping;
 using knkwebapi_v2.Models;
 using knkwebapi_v2.Repositories.Interfaces;
 using knkwebapi_v2.Services.Interfaces;
+using knkwebapi_v2.Services.LocationRetention;
 
 namespace knkwebapi_v2.Services
 {
@@ -27,7 +28,9 @@ namespace knkwebapi_v2.Services
     ///   <item>Preference 0.25 to 4.0, kind <c>General</c>.</item>
     /// </list>
     /// Everything is checked before an embedded Location is written, so a refused request leaves nothing behind. Deleting a
-    /// landmark leaves its Location to the Location retention check (KNG-80), as deleting a domain does.
+    /// landmark leaves its Location to the Location retention check (KNG-80): the Location gets the default name back when
+    /// nothing else uses it, so the check lists it (#1055), since its name came from the code (a copy's source, the
+    /// landmark's name), not from staff.
     /// <para>
     /// Compatibility (agent decision of L1): until knk-plugin moves to this model (L3, #985), the #708 fields are still
     /// read when the new ones are not sent: <c>domainId</c> for the parent, <c>extentKind</c> <c>None</c> or
@@ -43,12 +46,15 @@ namespace knkwebapi_v2.Services
         private readonly ILocationService _locationService;
         private readonly IMapper _mapper;
 
-        // Optional so the rules can be tested without them: the region rename on save (LD14) and the warp checks.
+        // Optional so the rules can be tested without them: the region rename on save (LD14), the warp checks and the
+        // pin's default name on delete (#1055).
         private readonly IDomainRegionNameFinalizer? _regionNames;
         private readonly ITeleportDestinationService? _teleports;
+        private readonly ILocationRelease? _locationRelease;
 
         public LandmarkService(ILandmarkRepository repo, ILocationRepository locationRepo, ILocationService locationService, IMapper mapper,
-            IDomainRegionNameFinalizer? regionNames = null, ITeleportDestinationService? teleports = null)
+            IDomainRegionNameFinalizer? regionNames = null, ITeleportDestinationService? teleports = null,
+            ILocationRelease? locationRelease = null)
         {
             _repo = repo;
             _locationRepo = locationRepo;
@@ -56,6 +62,7 @@ namespace knkwebapi_v2.Services
             _mapper = mapper;
             _regionNames = regionNames;
             _teleports = teleports;
+            _locationRelease = locationRelease;
         }
 
         public async Task<IReadOnlyList<LandmarkReadDto>> GetAllAsync(string? world = null)
@@ -199,7 +206,11 @@ namespace knkwebapi_v2.Services
             var existing = await _repo.GetByIdAsync(id);
             if (existing == null) throw new KeyNotFoundException($"Landmark with id {id} not found.");
 
+            var pinId = existing.LocationId;
             await _repo.DeleteAsync(existing);
+            // #1055: the pin stays for the retention check, which lists only default-named Locations; a pin no other row or
+            // game setting uses gets that name back. A failed rename is logged and never fails the delete.
+            if (_locationRelease != null && pinId is int locationId) await _locationRelease.ReleaseAsync(locationId);
         }
 
         public async Task<PagedResultDto<LandmarkListDto>> SearchAsync(PagedQueryDto queryDto)

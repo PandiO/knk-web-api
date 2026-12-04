@@ -551,6 +551,8 @@ namespace knkwebapi_v2.DependencyInjection
             services.AddScoped<knkwebapi_v2.Services.LocationRetention.ILocationReferenceSource, knkwebapi_v2.Services.LocationRetention.GameSettingsLocationReferenceSource>();
             services.AddScoped<knkwebapi_v2.Services.LocationRetention.ILocationReferenceSource, knkwebapi_v2.Services.LocationRetention.FormDraftLocationReferenceSource>();
             services.AddScoped<ILocationRetentionService, knkwebapi_v2.Services.LocationRetention.LocationRetentionService>();
+            // #1055: a deleted landmark's pin gets the default name back, so the orphan check lists it.
+            services.AddScoped<knkwebapi_v2.Services.LocationRetention.ILocationRelease, knkwebapi_v2.Services.LocationRetention.LocationRelease>();
             services.AddHostedService<knkwebapi_v2.Services.LocationRetention.LocationRetentionScheduler>();
 
             // Retention policy service - background task for cleaning up old records
