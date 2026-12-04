@@ -402,3 +402,11 @@ stock (`GET api/Shops/{id}/offer`), a shop's processing view (`GET api/Productio
 town account's ledger (`GET api/TownAccounts/{id}/ledger`) are API views for the web app (#688). GUIDs:
 uuid5(namespace `6f1d2c58-3b0e-5a8e-9c49-2f2b8a4d0248`, "display/<Entity>[/<section>[/<field>/<related property>]]");
 the copied `Shop` sections and fields uuid5(namespace, "display/Shop/<Warehouse GUID>").
+
+**Landmark display seed v3 (PandiO/knk-workspace#1056, 2026-12-04):** matches the Landmark form seed v4 (#1003): the
+Warp destination section adds the form's Minimum title and Minimum premium tier (as ids: the read DTO carries no names
+for them) and says it applies to every area kind (LD26); a last "Sub-regions" collection section shows the landmark's
+`SubRegions` (Area = OwnRegion), like the `Structure` seed v2. New `configurationGuid` and name, so it imports next to
+v2; make it the default. GUIDs: configuration uuid5(v2 configuration GUID, "seed-v3"), kept sections/fields uuid5(v2
+configuration GUID, their v2 GUID), new ones uuid5(v3 configuration GUID, "section:<section>" or
+"field:<section>:<field>").

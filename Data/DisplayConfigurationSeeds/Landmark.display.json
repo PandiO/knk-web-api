@@ -1,17 +1,17 @@
 {
   "format": "knk-displayconfig/1",
-  "configurationGuid": "d5460488-59dc-5955-b211-25b92f309554",
+  "configurationGuid": "5fe1189d-e8fb-5fef-a39f-2cc58f7c7a74",
   "entityTypeName": "Landmark",
-  "name": "Landmark - Default (seed v2)",
-  "description": "A named place made by staff, a domain since landmark-domain phase 1 (PandiO/knk-workspace#983). Ships as v2 with the Landmark form seed v2; there was no v1 display seed.",
+  "name": "Landmark - Default (seed v3)",
+  "description": "A named place made by staff, a domain since landmark-domain phase 1 (PandiO/knk-workspace#983). Seed v3 (PandiO/knk-workspace#1056) matches the Landmark form seed v4: the warp step's minimum title and premium tier, and the landmark's sub-regions (Area = OwnRegion).",
   "sections": [
     {
-      "sectionGuid": "0b322b3b-2e84-50cf-be7a-01243e375198",
+      "sectionGuid": "459a5c8a-8e63-5250-a05f-8cb220c4e460",
       "sectionName": "Landmark",
       "description": "The place and where it belongs.",
       "fields": [
         {
-          "fieldGuid": "6cdbf940-888f-5cae-ba63-adf2bda7e0ca",
+          "fieldGuid": "a4f4edf8-17bb-5496-a1e6-a4b09948469c",
           "fieldName": "Name",
           "label": "Name",
           "description": "Unique among the landmarks of its world; players type it after /navigate.",
@@ -19,7 +19,7 @@
           "isEditableInDisplay": true
         },
         {
-          "fieldGuid": "6186e6a1-2a9a-5e7e-af7a-e6d21edb0345",
+          "fieldGuid": "59459d08-4c1f-5e40-8f05-df2dfd0f55d4",
           "fieldName": "Description",
           "label": "Description",
           "description": "For staff.",
@@ -27,7 +27,7 @@
           "isEditableInDisplay": true
         },
         {
-          "fieldGuid": "93fc38fc-87ce-5bd5-a6a2-bbf13054959b",
+          "fieldGuid": "f52881a9-7d30-54a0-b647-f3e29a22d204",
           "fieldName": "Name",
           "relatedEntityPropertyName": "ParentDomain",
           "relatedEntityTypeName": "Domain",
@@ -36,21 +36,21 @@
           "fieldType": "String"
         },
         {
-          "fieldGuid": "09a93d85-6471-523a-b452-16dd6f2af641",
+          "fieldGuid": "1623536a-a558-5c77-b25c-6b8b5ba6b627",
           "fieldName": "NavigationEnabled",
           "label": "Offer in /navigate",
           "description": "Off keeps the landmark without offering it as a destination.",
           "fieldType": "Boolean"
         },
         {
-          "fieldGuid": "ed3071b1-a4e2-52c1-8c23-f44eb7e470f9",
+          "fieldGuid": "7ffcb9b8-dfab-5daf-8f44-ce53cdf6b22a",
           "fieldName": "Preference",
           "label": "Route preference",
           "description": "0.25 to 4.0; below 1 routes prefer the area, above 1 they avoid it.",
           "fieldType": "Decimal"
         },
         {
-          "fieldGuid": "7e7105f1-f6b9-5bb3-b150-42b2a8698521",
+          "fieldGuid": "b3c6210e-df54-53fe-afb7-14fab8e930a4",
           "fieldName": "Kind",
           "label": "Kind",
           "description": "General (the only kind for now).",
@@ -59,12 +59,12 @@
       ]
     },
     {
-      "sectionGuid": "ad457149-f9d5-5457-9827-e47e81b91ced",
+      "sectionGuid": "95aaaaff-328c-5757-9b4b-c2ea343c5fdb",
       "sectionName": "Location",
       "description": "The landmark's point.",
       "fields": [
         {
-          "fieldGuid": "c3dc4008-22ce-54cf-a5b2-5272c24f953a",
+          "fieldGuid": "40a6d588-d797-5091-b18d-67cda8a03785",
           "fieldName": "World",
           "relatedEntityPropertyName": "Location",
           "relatedEntityTypeName": "Location",
@@ -73,7 +73,7 @@
           "fieldType": "String"
         },
         {
-          "fieldGuid": "aba19034-7a5d-5a5f-84c2-632d866fb424",
+          "fieldGuid": "dbb7ee3f-93ba-537c-bf16-64cff9986f17",
           "fieldName": "X",
           "relatedEntityPropertyName": "Location",
           "relatedEntityTypeName": "Location",
@@ -82,7 +82,7 @@
           "fieldType": "Decimal"
         },
         {
-          "fieldGuid": "5c512ba9-6014-5830-b30d-edb1ba4e7d76",
+          "fieldGuid": "b78ec3ce-dcd2-54fc-bc6f-8d69fd3631d7",
           "fieldName": "Y",
           "relatedEntityPropertyName": "Location",
           "relatedEntityTypeName": "Location",
@@ -91,7 +91,7 @@
           "fieldType": "Decimal"
         },
         {
-          "fieldGuid": "46c8a8a3-0359-5d8e-bc09-3b1f8d083e1e",
+          "fieldGuid": "70061ea7-656e-5942-92b3-e5fa75821aef",
           "fieldName": "Z",
           "relatedEntityPropertyName": "Location",
           "relatedEntityTypeName": "Location",
@@ -102,26 +102,26 @@
       ]
     },
     {
-      "sectionGuid": "b431e39d-89b5-5086-ac34-93b5399d9de6",
+      "sectionGuid": "6e8cb5a2-19e8-5fa3-b2a9-35801c9d8889",
       "sectionName": "Area",
       "description": "What the landmark's area is.",
       "fields": [
         {
-          "fieldGuid": "ca2c4974-4f23-5a33-9fb6-ead19d0448f3",
+          "fieldGuid": "7d10aa0c-23cb-5fc7-a1d1-7d65116f3984",
           "fieldName": "AreaKind",
           "label": "Area",
           "description": "None = the point only; OwnRegion = its own region and sub-regions; LinkedDomain = the parent's area.",
           "fieldType": "String"
         },
         {
-          "fieldGuid": "6c47c34c-1131-5c60-b126-9124443d4d7c",
+          "fieldGuid": "ff37cd65-12f4-59b0-b662-9f4dd143508f",
           "fieldName": "WgRegionId",
           "label": "Region",
           "description": "The landmark's own region (domain_<id> once drawn); empty unless the area is OwnRegion.",
           "fieldType": "String"
         },
         {
-          "fieldGuid": "a20b47fe-4a11-5b18-9e14-92421b5a45c3",
+          "fieldGuid": "6ff49808-c7b5-59b5-8202-db931bc70152",
           "fieldName": "WorldName",
           "label": "World",
           "description": "The world of the landmark and its region.",
@@ -130,26 +130,26 @@
       ]
     },
     {
-      "sectionGuid": "dc71178f-bf79-542b-b75f-720641f6cb5d",
+      "sectionGuid": "195a3535-effe-55c3-b4de-021f96608d06",
       "sectionName": "Access and messages",
       "description": "What the landmark's own region does to players (OwnRegion only).",
       "fields": [
         {
-          "fieldGuid": "9fd0ea98-42d2-5b64-b46e-afd31b9decc1",
+          "fieldGuid": "336d285a-f8d1-5bcd-b24d-52c5f04e34b7",
           "fieldName": "AllowEntry",
           "label": "Allow entry",
           "description": "Players may walk into the region.",
           "fieldType": "Boolean"
         },
         {
-          "fieldGuid": "ee725e6a-a188-5bef-8ec5-3345c473108e",
+          "fieldGuid": "ceb9833e-814d-5351-8a5d-715941df80b4",
           "fieldName": "AllowExit",
           "label": "Allow exit",
           "description": "Players may walk out of the region.",
           "fieldType": "Boolean"
         },
         {
-          "fieldGuid": "23341ead-101d-5676-bcdc-f19c33a6c609",
+          "fieldGuid": "001530ed-1e56-594a-9356-d0f99dced4ba",
           "fieldName": "ShowEnterLeaveMessages",
           "label": "Enter and leave messages",
           "description": "Players see the landmark's name when they cross its border.",
@@ -158,30 +158,69 @@
       ]
     },
     {
-      "sectionGuid": "aed59752-f570-5528-b882-6296584f1093",
+      "sectionGuid": "87b179d3-7ee6-53ca-8494-ed2cce712eac",
       "sectionName": "Warp destination",
-      "description": "Whether players can /warp to the landmark's point.",
+      "description": "Whether players can /warp to the landmark's point, and what that requires; for every area kind (LD26). Requirements are checked in this order: title, premium tier, discovery, price.",
       "fields": [
         {
-          "fieldGuid": "27e7b462-135c-50f3-9d7e-3810ca3eac92",
+          "fieldGuid": "5cfbc402-e72f-59d7-badc-3ba74bd4d4c8",
           "fieldName": "TeleportEnabled",
           "label": "Warp destination",
           "description": "Listed in /warp and the teleport menu.",
           "fieldType": "Boolean"
         },
         {
-          "fieldGuid": "546cc330-ea4b-51cd-a4c5-c617c70c64bd",
+          "fieldGuid": "9c3b204c-1695-51ba-a17c-2d54d01b3eed",
           "fieldName": "TeleportPriceGems",
           "label": "Price (gems)",
           "description": "0 = free.",
           "fieldType": "Integer"
         },
         {
-          "fieldGuid": "c9d7c182-3db0-5333-8f98-8f17d774c309",
+          "fieldGuid": "eb7b4185-b17f-52cc-b1c5-313a5c1e20c7",
+          "fieldName": "TeleportMinTitleBracketId",
+          "label": "Minimum title (id)",
+          "description": "The id of the lowest title that may warp here; empty = no title needed.",
+          "fieldType": "Integer"
+        },
+        {
+          "fieldGuid": "2b551d1f-4873-5eb0-8d97-5f4356d30576",
+          "fieldName": "TeleportMinPremiumGroupId",
+          "label": "Minimum premium tier (id)",
+          "description": "The id of the lowest premium-tier group that may warp here; empty = everyone.",
+          "fieldType": "Integer"
+        },
+        {
+          "fieldGuid": "aa0bad03-cabc-571b-a5f4-c8935acb1035",
           "fieldName": "TeleportRequiresDiscovery",
           "label": "Discovered landmarks only",
           "description": "Only players who discovered the landmark may warp here.",
           "fieldType": "Boolean"
+        }
+      ]
+    },
+    {
+      "sectionGuid": "2ec6594a-bfde-5ca6-bc5b-e6bc2c36a7f4",
+      "sectionName": "Sub-regions",
+      "description": "The landmark's extra WorldGuard regions (Area = OwnRegion), each a copy of its main region. Edit opens a sub-region's form; add them by editing the landmark.",
+      "relatedEntityPropertyName": "SubRegions",
+      "relatedEntityTypeName": "DomainSubRegion",
+      "isCollection": true,
+      "actionButtonsConfigJson": "{\"showEditButton\":true}",
+      "fields": [
+        {
+          "fieldGuid": "81f3a0a2-f64c-56a1-bb42-131203d3fdf7",
+          "fieldName": "Name",
+          "label": "Name",
+          "description": "The sub-region's label, e.g. 'Tower'.",
+          "fieldType": "String"
+        },
+        {
+          "fieldGuid": "dd59bed7-763e-5e90-8ff9-c56566b85b3f",
+          "fieldName": "WgRegionId",
+          "label": "Region",
+          "description": "Its WorldGuard region, domain_<id>_sub_<n> once saved.",
+          "fieldType": "String"
         }
       ]
     }

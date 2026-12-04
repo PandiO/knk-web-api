@@ -5,7 +5,9 @@ using knkwebapi_v2.Models;
 using knkwebapi_v2.Properties;
 using knkwebapi_v2.Repositories;
 using knkwebapi_v2.Services;
+using knkwebapi_v2.Services.LocationRetention;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
 namespace knkwebapi_v2.Tests.Services;
@@ -28,7 +30,11 @@ public class LandmarkServiceTests : IDisposable
             .UseInMemoryDatabase(Guid.NewGuid().ToString()).Options);
         var mapper = new MapperConfiguration(cfg => cfg.AddMaps(typeof(LandmarkMappingProfile).Assembly)).CreateMapper();
         var locations = new LocationRepository(_context);
-        _service = new LandmarkService(new LandmarkRepository(_context), locations, new LocationService(locations, mapper), mapper);
+        var release = new LocationRelease(_context,
+            new ILocationReferenceSource[] { new GameSettingsLocationReferenceSource(_context), new FormDraftLocationReferenceSource(_context) },
+            NullLogger<LocationRelease>.Instance);
+        _service = new LandmarkService(new LandmarkRepository(_context), locations, new LocationService(locations, mapper), mapper,
+            locationRelease: release);
 
         _context.Locations.Add(new Location { Id = 10, Name = "Hall", X = 1, Y = 64, Z = 2, World = "world" });
         _context.Locations.Add(new Location { Id = 11, Name = "Gate", X = 5, Y = 70, Z = 6, World = "world" });
@@ -353,7 +359,54 @@ public class LandmarkServiceTests : IDisposable
         await _service.DeleteAsync(created.Id);
 
         Assert.Null(await _service.GetByIdAsync(created.Id));
-        Assert.True(await _context.Locations.AnyAsync(l => l.Id == 10));
+        // #1055: the pin stays, with the default name the orphan check looks for.
+        Assert.Equal("Location", (await _context.Locations.AsNoTracking().SingleAsync(l => l.Id == 10)).Name);
+    }
+
+    // ===== #1055: a deleted landmark's pin gets the default name back, so the orphan check lists it =====
+
+    [Fact]
+    public async Task Delete_OfALandmarkOnATownsSpawn_GivesTheCopyTheDefaultName_AndLeavesTheTownsSpawnAlone()
+    {
+        var created = await _service.CreateAsync(At(13, "Fountain"));
+        var copyId = created.LocationId;
+
+        await _service.DeleteAsync(created.Id);
+
+        Assert.Equal("Location", (await _context.Locations.AsNoTracking().SingleAsync(l => l.Id == copyId)).Name);
+        Assert.Equal("Cinix spawn", (await _context.Locations.AsNoTracking().SingleAsync(l => l.Id == 13)).Name);
+        Assert.Equal(13, (await _context.Towns.AsNoTracking().SingleAsync(t => t.Id == 1)).LocationId);
+    }
+
+    [Fact]
+    public async Task Delete_OfALandmarkWithAnEmbeddedPin_NamedAfterTheLandmark_GivesThePinTheDefaultName()
+    {
+        // The plugin's /knk landmark create sends the landmark's name as the Location's; a blank name gets it here too.
+        var created = await _service.CreateAsync(new LandmarkCreateDto
+        {
+            Name = "Well",
+            Location = new LocationDto { Name = "", X = 100, Y = 65, Z = -20, World = "world" },
+        });
+        Assert.Equal("Well", (await _context.Locations.AsNoTracking().SingleAsync(l => l.Id == created.LocationId)).Name);
+
+        await _service.DeleteAsync(created.Id);
+
+        Assert.Equal("Location", (await _context.Locations.AsNoTracking().SingleAsync(l => l.Id == created.LocationId)).Name);
+    }
+
+    [Fact]
+    public async Task Delete_KeepsThePinsName_WhenAGameSettingStillNamesIt()
+    {
+        var created = await _service.CreateAsync(At(10));
+        _context.GameSettings.Add(new GameSettings
+        {
+            JoinSpawnReferenceJson = "{\"sourceType\":\"Location\",\"sourceId\":10,\"displayLabel\":\"Spawn\"}",
+        });
+        await _context.SaveChangesAsync();
+
+        await _service.DeleteAsync(created.Id);
+
+        Assert.Equal("Hall", (await _context.Locations.AsNoTracking().SingleAsync(l => l.Id == 10)).Name);
     }
 
     [Fact]
